@@ -1,5 +1,6 @@
 import os
 import json
+import time
 import datetime
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -11,13 +12,18 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 KST = datetime.timezone(datetime.timedelta(hours=9))
 NOW_KST = datetime.datetime.now(KST)
 TODAY_STR = NOW_KST.strftime("%Y-%m-%d")
-DISPLAY_TIME = NOW_KST.strftime("%Y년 %m월 %d일 %p %I:%M (KST)").replace("AM", "오전").replace("PM", "오후")
+DISPLAY_TIME = (
+    NOW_KST.strftime("%Y년 %m월 %d일 %p %I:%M (KST)")
+    .replace("AM", "오전")
+    .replace("PM", "오후")
+)
 
 DOCS_DIR = Path("docs")
 DAILY_DIR = DOCS_DIR / "daily"
 DOCS_DIR.mkdir(exist_ok=True)
 DAILY_DIR.mkdir(exist_ok=True)
 
+# 2. 영역별 수집 소스 (확장 반영 완료)
 TOPICS = {
     "ai-skills": {
         "title": "AI 스킬·대가 통찰",
@@ -62,7 +68,6 @@ TOPICS = {
 }
 
 
-
 def fetch_rss_items(url: str, max_items: int = 8) -> str:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -79,6 +84,22 @@ def fetch_rss_items(url: str, max_items: int = 8) -> str:
         return f"- 수집 오류 ({url}): {e}"
 
 
+def generate_with_retry(prompt: str, retries: int = 3, delay: int = 10) -> str:
+    """503 등 일시적 서버 오류 시 자동 재시도"""
+    for attempt in range(1, retries + 1):
+        try:
+            resp = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt,
+            )
+            return resp.text
+        except Exception as e:
+            if attempt == retries:
+                raise
+            print(f"일시적 오류 ({attempt}/{retries}): {e} — {delay * attempt}초 후 재시도")
+            time.sleep(delay * attempt)
+
+
 def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
     """최근 7일치 데일리 문서를 읽어 주간 핵심 요약 + 데일리 링크 생성"""
     files = sorted(topic_daily_dir.glob("*.md"), reverse=True)[:7]
@@ -87,8 +108,7 @@ def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
 
     for f in files:
         date_str = f.stem
-        rel_path = f"docs/daily/{slug}/{f.name}"
-        text = f.read_text(encoding="utf-8")[:1500]  # 토큰 절약을 위해 앞부분 위주 취합
+        text = f.read_text(encoding="utf-8")[:1500]
         combined.append(f"### [{date_str}] 자료\n{text}\n")
         link_list.append(f"- [{date_str} 데일리 상세 보기](daily/{slug}/{f.name})")
 
@@ -96,20 +116,16 @@ def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
         f"아래는 최근 7일간의 '{title}' 데일리 리포트 모음이야.\n"
         f"중요한 흐름과 핵심 이슈를 최대 5개로 압축해서 주간 써머리를 한국어 마크다운으로 작성해줘.\n"
         f"- 각 항목에 해당 날짜를 괄호로 표시하고 (예: `[2026-12-30](daily/{slug}/2026-12-30.md)`), 클릭해 상세로 이동할 수 있게 링크를 걸어줘.\n"
-        f"- 마지막에 '이번 주 픽해볼 만한 액션 후보 2~3개' 섹션을 추가해줘.\n\n"
+        f"- 마지막에 '이번 주 핵심 관전 포인트 2~3개' 섹션을 추가해줘.\n\n"
         + "\n---\n".join(combined)
     )
 
-    resp = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=weekly_prompt,
-    )
-
+    weekly_text = generate_with_retry(weekly_prompt)
     links_md = "\n".join(link_list)
     return (
         f"# {title} — 주간 핵심 요약\n\n"
         f"> 마지막 업데이트: {DISPLAY_TIME}\n\n"
-        f"{resp.text}\n\n"
+        f"{weekly_text}\n\n"
         f"---\n"
         f"## 데일리 상세 아카이브 (최근 7일)\n\n"
         f"{links_md}\n"
@@ -140,12 +156,9 @@ def main():
             f"[수집 시각: {DISPLAY_TIME}]\n"
             f"[수집된 원문]\n" + "\n".join(raw_texts)
         )
-        daily_resp = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=full_prompt,
-        )
+        daily_text = generate_with_retry(full_prompt)
         daily_path = topic_daily_dir / f"{TODAY_STR}.md"
-        daily_md = f"# {cfg['title']} ({TODAY_STR})\n\n> 업데이트: {DISPLAY_TIME}\n\n{daily_resp.text}\n"
+        daily_md = f"# {cfg['title']} ({TODAY_STR})\n\n> 업데이트: {DISPLAY_TIME}\n\n{daily_text}\n"
         daily_path.write_text(daily_md, encoding="utf-8")
 
         # 2) 주간 써머리 생성 & 저장 (상위 문서)
@@ -153,7 +166,6 @@ def main():
         weekly_path = DOCS_DIR / f"{slug}.md"
         weekly_path.write_text(weekly_md, encoding="utf-8")
 
-        # manifest에 데일리 목록까지 기록
         daily_dates = sorted([f.stem for f in topic_daily_dir.glob("*.md")], reverse=True)
         manifest["topics"][slug] = {
             "title": cfg["title"],
