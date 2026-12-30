@@ -3,84 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Knowledge Hub Dashboard</title>
+  <title>Knowledge Hub — Living AI Dashboard</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    header { max-width: 1040px; margin: 0 auto; padding: 28px 20px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .badge { font-size: 13px; color: var(--muted); }
-    .actions, .tabs { max-width: 1040px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 8px; flex-wrap: wrap; }
-    button { background: var(--card); color: var(--text); border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-    button.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-    main { max-width: 1040px; margin: 16px auto 60px; padding: 0 20px; }
-    .doc-card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; line-height: 1.65; }
-    .doc-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-    th, td { border: 1px solid #334155; padding: 8px 10px; text-align: left; }
-    pre { background: #0b1120; padding: 12px; border-radius: 8px; overflow-x: auto; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d1522;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 32px 20px;
+      line-height: 1.7;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 24px;
+    }
+    h1 { font-size: 24px; font-weight: 700; color: #fff; }
+    .meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { background: #334155; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px;
+      font-weight: 600; cursor: pointer;
+    }
+    .tab.active {
+      background: #0f2942; color: #38bdf8; border-color: #38bdf8;
+    }
+    .card {
+      background: #162032; border: 1px solid #293548;
+      border-radius: 12px; padding: 28px; min-height: 240px;
+    }
+    .card h1, .card h2, .card h3 { color: #f8fafc; margin: 18px 0 8px; }
+    .card h1:first-child { margin-top: 0; }
+    .card p, .card li { color: #cbd5e1; margin-bottom: 8px; }
+    .card ul, .card ol { padding-left: 22px; margin-bottom: 12px; }
+    .card blockquote {
+      border-left: 3px solid #38bdf8; padding-left: 12px;
+      color: #94a3b8; margin: 12px 0;
+    }
+    .card a { color: #38bdf8; text-decoration: none; }
+    .card a:hover { text-decoration: underline; }
+    .card code {
+      background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 13px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1 style="margin:0;font-size:22px;">Knowledge Hub — Living AI Dashboard</h1>
-      <div class="badge" id="sync-time">동기화 정보 불러오는 중...</div>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Knowledge Hub — Living AI Dashboard</h1>
+        <div class="meta" id="updated-at">동기화 정보 불러오는 중...</div>
+      </div>
+      <div class="btn-group">
+        <button class="btn" onclick="copyText(location.origin + '/knowledge-hub/llms.txt', this)">전체 AI 컨텍스트 URL 복사 (llms.txt)</button>
+        <button class="btn" onclick="copyCurrentUrl(this)">현재 탭(.md) URL 복사</button>
+      </div>
     </div>
-    <div class="actions">
-      <button onclick="copyUrl('llms.txt')">전체 AI 컨텍스트 URL 복사 (llms.txt)</button>
-      <button onclick="copyAreaUrl()">현재 탭(.md) URL 복사</button>
+
+    <div class="tabs">
+      <button class="tab active" data-slug="ai-skills" onclick="loadTab('ai-skills', this)">💻 AI 대가 &amp; 스킬</button>
+      <button class="tab" data-slug="economy" onclick="loadTab('economy', this)">📈 경제·투자·미용의료</button>
+      <button class="tab" data-slug="project-101" onclick="loadTab('project-101', this)">🤖 101 Project</button>
     </div>
-  </header>
-  <div class="tabs">
-    <button id="tab-ai-skills" class="active" onclick="selectArea('ai-skills')">💻 AI 대가 & 스킬</button>
-    <button id="tab-economy" onclick="selectArea('economy')">📈 경제·투자·미용의료</button>
-    <button id="tab-project-101" onclick="selectArea('project-101')">🤖 101 Project</button>
+
+    <div class="card" id="content">불러오는 중...</div>
   </div>
-  <main id="content"></main>
 
   <script>
-    let manifestData = null;
-    let currentArea = 'ai-skills';
+    let currentSlug = 'ai-skills';
 
-    async function init() {
-      const res = await fetch('./manifest.json?t=' + Date.now());
-      manifestData = await res.json();
-      document.getElementById('sync-time').textContent =
-        '마지막 자동 동기화: ' + new Date(manifestData.updated_at).toLocaleString('ko-KR');
-      render();
-    }
-
-    function selectArea(area) {
-      currentArea = area;
-      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + area).classList.add('active');
-      render();
-    }
-
-    function render() {
-      const container = document.getElementById('content');
-      const areaInfo = manifestData?.areas?.[currentArea];
-      if (!areaInfo || !areaInfo.documents.length) {
-        container.innerHTML = '<div class="doc-card">아직 이 폴더에 동기화된 구글 닥스가 없습니다.</div>';
-        return;
+    async function loadManifest() {
+      try {
+        const res = await fetch('./manifest.json?t=' + Date.now());
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        document.getElementById('updated-at').textContent = '마지막 업데이트: ' + (data.updated_at || '알 수 없음');
+      } catch {
+        document.getElementById('updated-at').textContent = '최신 문서 직접 연동 모드';
       }
-      container.innerHTML = areaInfo.documents.map(doc => `
-        <article class="doc-card">
-          <div class="doc-meta">문서명: ${doc.title} · 드라이브 수정: ${new Date(doc.updated_at).toLocaleString('ko-KR')}</div>
-          <div>${marked.parse(doc.content)}</div>
-        </article>
-      `).join('');
     }
 
-    function copyUrl(file) {
-      const base = window.location.href.replace(/\/index\.html.*$/, '').replace(/\/$/, '');
-      navigator.clipboard.writeText(`${base}/${file}`);
-      alert(`복사 완료: ${base}/${file}\n다른 AI에게 이 주소를 읽으라고 넘겨주세요.`);
+    async function loadTab(slug, el) {
+      currentSlug = slug;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const box = document.getElementById('content');
+      box.textContent = '불러오는 중...';
+      try {
+        const res = await fetch('./docs/' + slug + '.md?t=' + Date.now());
+        if (!res.ok) throw new Error('문서를 찾을 수 없습니다 (HTTP ' + res.status + ')');
+        const md = await res.text();
+        box.innerHTML = marked.parse(md);
+      } catch (e) {
+        box.innerHTML = '<p>아직 이 탭의 문서(<code>docs/' + slug + '.md</code>)를 불러오지 못했습니다. (' + e.message + ')</p>';
+      }
     }
 
-    function copyAreaUrl() { copyUrl(`${currentArea}.md`); }
-    init();
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = '복사 완료!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    function copyCurrentUrl(btn) {
+      copyText(location.origin + '/knowledge-hub/docs/' + currentSlug + '.md', btn);
+    }
+
+    loadManifest();
+    loadTab('ai-skills', document.querySelector('.tab'));
   </script>
 </body>
 </html>
