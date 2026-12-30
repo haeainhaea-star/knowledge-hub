@@ -35,3 +35,11 @@ jobs:
           git add docs/
           git diff --staged --quiet || git commit -m "chore: sync Google Drive docs"
           git push
+
+      - name: Install dependencies
+        run: pip install google-genai
+
+      - name: Collect and summarize knowledge
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python collect_and_summarize.py
