@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026년 12월 30일 오후 07:07 (KST)",
+  "updated_at": "2026년 12월 30일 오후 07:13 (KST)",
   "updated_date": "2026-12-30",
+  "week_range": "2026-12-24 ~ 2026-12-30",
   "topics": {
     "ai-skills": {
-      "title": "AI 스킬·대가 통찰",
+      "title": "AI 스킬 · 오픈소스",
       "weekly_path": "docs/ai-skills.md",
       "daily_dates": [
         "2026-12-30"
       ]
     },
+    "ai-leaders": {
+      "title": "AI 대가 · 연구소 통찰",
+      "weekly_path": "docs/ai-leaders.md",
+      "daily_dates": [
+        "2026-12-30"
+      ]
+    },
     "economy": {
-      "title": "경제·투자·미용의료",
+      "title": "경제 · 투자 · 미용의료",
       "weekly_path": "docs/economy.md",
       "daily_dates": [
         "2026-12-30"
