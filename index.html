@@ -3,123 +3,365 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Knowledge Hub — Living AI Dashboard</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Knowledge Hub" />
+  <title>Knowledge Hub</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e5e5e0;
+      --accent: #1c1917;
+      --link: #0f4c81;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #0d1522;
-      color: #e5e7eb;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 32px 20px;
-      line-height: 1.7;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.85;
+      padding: 40px 20px 80px;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 960px; margin: 0 auto; }
-    .header {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 12px; margin-bottom: 24px;
+    .wrap {
+      max-width: 700px;
+      margin: 0 auto;
     }
-    h1 { font-size: 24px; font-weight: 700; color: #fff; }
-    .meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
-    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-      padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
     }
-    .btn:hover { background: #334155; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .meta-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .range-badge {
+      font-weight: 600;
+      color: var(--text);
+    }
+    .copy-link {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-link:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+    nav.tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+      overflow-x: auto;
+    }
     .tab {
-      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-      padding: 10px 16px; border-radius: 10px; font-size: 14px;
-      font-weight: 600; cursor: pointer;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 2px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
     }
     .tab.active {
-      background: #0f2942; color: #38bdf8; border-color: #38bdf8;
+      color: var(--text);
+      font-weight: 700;
+      border-bottom-color: var(--accent);
     }
-    .card {
-      background: #162032; border: 1px solid #293548;
-      border-radius: 12px; padding: 28px; min-height: 240px;
+    section.part {
+      margin-bottom: 48px;
     }
-    .card h1, .card h2, .card h3 { color: #f8fafc; margin: 18px 0 8px; }
-    .card h1:first-child { margin-top: 0; }
-    .card p, .card li { color: #cbd5e1; margin-bottom: 8px; }
-    .card ul, .card ol { padding-left: 22px; margin-bottom: 12px; }
-    .card blockquote {
-      border-left: 3px solid #38bdf8; padding-left: 12px;
-      color: #94a3b8; margin: 12px 0;
+    .part-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
-    .card a { color: #38bdf8; text-decoration: none; }
-    .card a:hover { text-decoration: underline; }
-    .card code {
-      background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 13px;
+    .part-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .doc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 28px 30px;
+      margin-bottom: 16px;
+    }
+    .doc h1, .doc h2, .doc h3 {
+      color: var(--text);
+      letter-spacing: -0.015em;
+      line-height: 1.4;
+      margin: 24px 0 10px;
+    }
+    .doc h1:first-child, .doc h2:first-child, .doc h3:first-child {
+      margin-top: 0;
+    }
+    .doc h3 { font-size: 18px; }
+    .doc p { margin-bottom: 14px; color: #292524; }
+    .doc ul, .doc ol {
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+    .doc li { margin-bottom: 10px; color: #292524; }
+    .doc a {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .doc blockquote {
+      border-left: 2px solid var(--border);
+      padding-left: 14px;
+      color: var(--muted);
+      margin: 16px 0;
+    }
+    .archive-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 18px 0 8px;
+    }
+    details.daily {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+    details.daily summary {
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.daily summary::-webkit-details-marker { display: none; }
+    details.daily summary::after {
+      content: '+';
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 400;
+    }
+    details.daily[open] summary::after {
+      content: '−';
+    }
+    details.daily summary:hover {
+      background: #fafaf9;
+    }
+    .daily-body {
+      padding: 16px 22px 22px;
+      border-top: 1px solid var(--border);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .daily-body h1, .daily-body h2, .daily-body h3 {
+      font-size: 16px;
+      margin: 18px 0 8px;
+    }
+    .daily-body p, .daily-body li { margin-bottom: 10px; }
+    .daily-body ul, .daily-body ol { padding-left: 20px; }
+    .daily-body a { color: var(--link); }
+    .muted { color: var(--muted); font-size: 14px; }
+    @media (max-width: 600px) {
+      body { padding: 24px 14px 60px; font-size: 15px; }
+      .doc { padding: 20px 18px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>Knowledge Hub — Living AI Dashboard</h1>
-        <div class="meta" id="updated-at">동기화 정보 불러오는 중...</div>
+  <div class="wrap">
+    <header>
+      <div class="header-top">
+        <h1>Knowledge Hub</h1>
+        <button class="copy-link" onclick="copyText(location.origin + '/knowledge-hub/llms.txt', this)">llms.txt 복사</button>
       </div>
-      <div class="btn-group">
-        <button class="btn" onclick="copyText(location.origin + '/knowledge-hub/llms.txt', this)">전체 AI 컨텍스트 URL 복사 (llms.txt)</button>
-        <button class="btn" onclick="copyCurrentUrl(this)">현재 탭(.md) URL 복사</button>
+      <div class="meta-row">
+        <span class="range-badge" id="week-range">최근 7일 집계 중</span>
+        <span id="updated-at">업데이트 정보 불러오는 중</span>
       </div>
-    </div>
+    </header>
 
-    <div class="tabs">
-      <button class="tab active" data-slug="ai-skills" onclick="loadTab('ai-skills', this)">💻 AI 대가 &amp; 스킬</button>
-      <button class="tab" data-slug="economy" onclick="loadTab('economy', this)">📈 경제·투자·미용의료</button>
-      <button class="tab" data-slug="project-101" onclick="loadTab('project-101', this)">🤖 101 Project</button>
-    </div>
+    <nav class="tabs">
+      <button class="tab active" onclick="selectGroup('ai', this)">AI</button>
+      <button class="tab" onclick="selectGroup('economy', this)">경제 · 미용의료</button>
+      <button class="tab" onclick="selectGroup('project-101', this)">101 Project</button>
+    </nav>
 
-    <div class="card" id="content">불러오는 중...</div>
+    <main id="view"></main>
   </div>
 
   <script>
-    let currentSlug = 'ai-skills';
+    const GROUPS = {
+      'ai': [
+        { slug: 'ai-skills', label: 'Part 1 · AI 스킬 & 오픈소스' },
+        { slug: 'ai-leaders', label: 'Part 2 · AI 대가 & 연구소 통찰' }
+      ],
+      'economy': [
+        { slug: 'economy', label: '경제 · 투자 · 미용의료' }
+      ],
+      'project-101': [
+        { slug: 'project-101', label: '101 Project' }
+      ]
+    };
 
-    async function loadManifest() {
+    let manifestData = null;
+
+    async function getManifest() {
+      if (manifestData) return manifestData;
       try {
         const res = await fetch('./manifest.json?t=' + Date.now());
         if (!res.ok) throw new Error();
-        const data = await res.json();
-        document.getElementById('updated-at').textContent = '마지막 업데이트: ' + (data.updated_at || '알 수 없음');
+        manifestData = await res.json();
+        if (manifestData.week_range) {
+          document.getElementById('week-range').textContent = '최근 7일 요약: ' + manifestData.week_range;
+        }
+        if (manifestData.updated_at) {
+          document.getElementById('updated-at').textContent = '업데이트: ' + manifestData.updated_at;
+        }
       } catch {
-        document.getElementById('updated-at').textContent = '최신 문서 직접 연동 모드';
+        document.getElementById('updated-at').textContent = '문서 직접 연동';
+        manifestData = { topics: {} };
       }
+      return manifestData;
     }
 
-    async function loadTab(slug, el) {
-      currentSlug = slug;
+    function openLinksInNewTab(el) {
+      el.querySelectorAll('a').forEach(a => {
+        if ((a.getAttribute('href') || '').startsWith('http')) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+    }
+
+    async function selectGroup(groupKey, btn) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      if (el) el.classList.add('active');
-      const box = document.getElementById('content');
-      box.textContent = '불러오는 중...';
-      try {
-        const res = await fetch('./docs/' + slug + '.md?t=' + Date.now());
-        if (!res.ok) throw new Error('문서를 찾을 수 없습니다 (HTTP ' + res.status + ')');
-        const md = await res.text();
-        box.innerHTML = marked.parse(md);
-      } catch (e) {
-        box.innerHTML = '<p>아직 이 탭의 문서(<code>docs/' + slug + '.md</code>)를 불러오지 못했습니다. (' + e.message + ')</p>';
+      if (btn) btn.classList.add('active');
+
+      const view = document.getElementById('view');
+      view.innerHTML = '';
+      const data = await getManifest();
+      const parts = GROUPS[groupKey] || [];
+
+      for (const part of parts) {
+        const section = document.createElement('section');
+        section.className = 'part';
+
+        const header = document.createElement('div');
+        header.className = 'part-header';
+        header.innerHTML = `<span class="part-label">${part.label}</span>`;
+        section.appendChild(header);
+
+        const doc = document.createElement('article');
+        doc.className = 'doc';
+        doc.innerHTML = '<p class="muted">요약을 불러오는 중...</p>';
+        section.appendChild(doc);
+
+        const archiveTitle = document.createElement('div');
+        archiveTitle.className = 'archive-label';
+        archiveTitle.textContent = '일간 기록';
+        section.appendChild(archiveTitle);
+
+        const dailyWrap = document.createElement('div');
+        section.appendChild(dailyWrap);
+        view.appendChild(section);
+
+        // 주간 요약 로드
+        fetch('./docs/' + part.slug + '.md?t=' + Date.now())
+          .then(r => {
+            if (!r.ok) throw new Error('아직 생성된 문서가 없습니다 (HTTP ' + r.status + ')');
+            return r.text();
+          })
+          .then(md => {
+            doc.innerHTML = marked.parse(md);
+            openLinksInNewTab(doc);
+          })
+          .catch(err => {
+            doc.innerHTML = `<p class="muted">${err.message}</p>`;
+          });
+
+        // 데일리 토글 목록
+        const dates = (data.topics && data.topics[part.slug] && data.topics[part.slug].daily_dates) || [];
+        if (dates.length === 0) {
+          dailyWrap.innerHTML = '<p class="muted">아직 쌓인 일간 기록이 없습니다.</p>';
+        } else {
+          dates.forEach(dateStr => {
+            const det = document.createElement('details');
+            det.className = 'daily';
+            const sum = document.createElement('summary');
+            sum.textContent = dateStr;
+            const body = document.createElement('div');
+            body.className = 'daily-body';
+            body.dataset.loaded = 'false';
+            body.innerHTML = '<p class="muted">불러오는 중...</p>';
+
+            det.appendChild(sum);
+            det.appendChild(body);
+            det.addEventListener('toggle', async () => {
+              if (det.open && body.dataset.loaded === 'false') {
+                try {
+                  const res = await fetch(`./docs/daily/${part.slug}/${dateStr}.md?t=` + Date.now());
+                  if (!res.ok) throw new Error('HTTP ' + res.status);
+                  const md = await res.text();
+                  body.innerHTML = marked.parse(md);
+                  openLinksInNewTab(body);
+                  body.dataset.loaded = 'true';
+                } catch (e) {
+                  body.innerHTML = `<p class="muted">불러오기 실패 (${e.message})</p>`;
+                }
+              }
+            });
+            dailyWrap.appendChild(det);
+          });
+        }
       }
     }
 
     function copyText(text, btn) {
       navigator.clipboard.writeText(text);
       const orig = btn.textContent;
-      btn.textContent = '복사 완료!';
-      setTimeout(() => btn.textContent = orig, 1500);
+      btn.textContent = '복사됨';
+      setTimeout(() => btn.textContent = orig, 1400);
     }
 
-    function copyCurrentUrl(btn) {
-      copyText(location.origin + '/knowledge-hub/docs/' + currentSlug + '.md', btn);
-    }
-
-    loadManifest();
-    loadTab('ai-skills', document.querySelector('.tab'));
+    selectGroup('ai', document.querySelector('.tab'));
   </script>
 </body>
 </html>
