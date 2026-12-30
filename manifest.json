@@ -1,0 +1,27 @@
+{
+  "updated_at": "2026년 12월 30일 오후 07:01 (KST)",
+  "updated_date": "2026-12-30",
+  "topics": {
+    "ai-skills": {
+      "title": "AI 스킬·대가 통찰",
+      "weekly_path": "docs/ai-skills.md",
+      "daily_dates": [
+        "2026-12-30"
+      ]
+    },
+    "economy": {
+      "title": "경제·투자·미용의료",
+      "weekly_path": "docs/economy.md",
+      "daily_dates": [
+        "2026-12-30"
+      ]
+    },
+    "project-101": {
+      "title": "101 Project",
+      "weekly_path": "docs/project-101.md",
+      "daily_dates": [
+        "2026-12-30"
+      ]
+    }
+  }
+}

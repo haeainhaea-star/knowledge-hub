@@ -1,0 +1,10 @@
+# Knowledge Hub
+> Last updated: 2026년 12월 30일 오후 07:01 (KST)
+
+## Weekly Summaries & Daily Archives
+- [AI 스킬·대가 통찰 (주간 요약)](docs/ai-skills.md)
+  - [2026-12-30 상세](docs/daily/ai-skills/2026-12-30.md)
+- [경제·투자·미용의료 (주간 요약)](docs/economy.md)
+  - [2026-12-30 상세](docs/daily/economy/2026-12-30.md)
+- [101 Project (주간 요약)](docs/project-101.md)
+  - [2026-12-30 상세](docs/daily/project-101/2026-12-30.md)
