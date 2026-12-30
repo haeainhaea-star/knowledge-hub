@@ -1,5 +1,5 @@
 # Knowledge Hub
-> Last updated: 2026년 12월 30일 오후 07:01 (KST)
+> Last updated: 2026년 12월 30일 오후 07:07 (KST)
 
 ## Weekly Summaries & Daily Archives
 - [AI 스킬·대가 통찰 (주간 요약)](docs/ai-skills.md)
