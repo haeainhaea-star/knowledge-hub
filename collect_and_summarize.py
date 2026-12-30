@@ -23,18 +23,21 @@ TOPICS = {
         "title": "AI 스킬·대가 통찰",
         "sources": [
             "https://news.google.com/rss/search?q=AI+agents+OR+LLM+skills+GitHub&hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/search?q=OpenAI+OR+Anthropic+OR+DeepMind+agents+release&hl=en-US&gl=US&ceid=US:en",
+            "https://hnrss.org/newest?q=AI+OR+LLM+OR+agent&points=50",
         ],
         "prompt": (
             "아래 최신 자료를 바탕으로 'AI 스킬·대가 통찰' 데일리 리포트를 한국어 마크다운으로 작성해줘.\n"
-            "- 주요 AI 리더들의 관점 및 신규 오픈 제품\n"
-            "- GitHub 인기 스킬·오픈소스\n"
-            "- 참고 원문 링크 유지"
+            "- 주요 AI 리더·연구소의 관점 및 신규 오픈 제품\n"
+            "- 개발자들이 주목하는 GitHub 인기 스킬·오픈소스\n"
+            "- 단순 홍보성 기사는 제외하고 참고 원문 링크 유지"
         ),
     },
     "economy": {
         "title": "경제·투자·미용의료",
         "sources": [
-            "https://news.google.com/rss/search?q=미국+증시+OR+미용의료+OR+제약+기기사&hl=ko&gl=KR&ceid=KR:ko",
+            "https://news.google.com/rss/search?q=미국+증시+OR+한국+증시+OR+연준+금리+수급&hl=ko&gl=KR&ceid=KR:ko",
+            "https://news.google.com/rss/search?q=미용의료+OR+스킨부스터+OR+보톡스+OR+의료기기+수출&hl=ko&gl=KR&ceid=KR:ko",
         ],
         "prompt": (
             "아래 최신 자료를 바탕으로 '경제·투자·미용의료' 데일리 브리핑을 한국어 마크다운으로 작성해줘.\n"
@@ -47,15 +50,17 @@ TOPICS = {
         "title": "101 Project",
         "sources": [
             "https://news.google.com/rss/search?q=Micro-SaaS+OR+solopreneur+AI+automation&hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/search?q=Product+Hunt+OR+Indie+Hackers+AI+SaaS&hl=en-US&gl=US&ceid=US:en",
         ],
         "prompt": (
             "아래 최신 자료를 바탕으로 '101 Project' 데일리 인사이트를 한국어 마크다운으로 작성해줘.\n"
-            "- @fireroutine 스레드 자동화/콘텐츠 아이디어\n"
+            "- @fireroutine 스레드 자동화/콘텐츠 소재 아이디어\n"
             "- 해외 1인 창업 및 Micro-SaaS 킵 리스트\n"
-            "- 바로 적용해볼 실행 액션 1~2개"
+            "- 참고 원문 링크 유지"
         ),
     },
 }
+
 
 
 def fetch_rss_items(url: str, max_items: int = 8) -> str:
