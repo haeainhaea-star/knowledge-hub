@@ -101,7 +101,7 @@ def generate_with_retry(prompt: str, retries: int = 3, delay: int = 10) -> str:
 
 
 def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
-    """최근 7일치 데일리 문서를 읽어 주간 핵심 요약 + 데일리 링크 생성"""
+    """최근 7일치 데일리 문서를 읽어 주간 핵심 요약 + 정확한 데일리 링크 생성"""
     files = sorted(topic_daily_dir.glob("*.md"), reverse=True)[:7]
     combined = []
     link_list = []
@@ -110,12 +110,12 @@ def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
         date_str = f.stem
         text = f.read_text(encoding="utf-8")[:1500]
         combined.append(f"### [{date_str}] 자료\n{text}\n")
-        link_list.append(f"- [{date_str} 데일리 상세 보기](daily/{slug}/{f.name})")
+        link_list.append(f"- [{date_str} 데일리 상세 보기](docs/daily/{slug}/{f.name})")
 
     weekly_prompt = (
         f"아래는 최근 7일간의 '{title}' 데일리 리포트 모음이야.\n"
         f"중요한 흐름과 핵심 이슈를 최대 5개로 압축해서 주간 써머리를 한국어 마크다운으로 작성해줘.\n"
-        f"- 각 항목에 해당 날짜를 괄호로 표시하고 (예: `[2026-12-30](daily/{slug}/2026-12-30.md)`), 클릭해 상세로 이동할 수 있게 링크를 걸어줘.\n"
+        f"- 각 항목에 해당 날짜를 괄호로 표시하고 (예: `[2026-12-30](docs/daily/{slug}/2026-12-30.md)`), 클릭해 상세로 이동할 수 있게 링크를 걸어줘.\n"
         f"- 마지막에 '이번 주 핵심 관전 포인트 2~3개' 섹션을 추가해줘.\n\n"
         + "\n---\n".join(combined)
     )
