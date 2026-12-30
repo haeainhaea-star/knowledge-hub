@@ -7,11 +7,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from google import genai
 
-# 1. Gemini API & 한국 시간(KST) 설정
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 KST = datetime.timezone(datetime.timedelta(hours=9))
 NOW_KST = datetime.datetime.now(KST)
 TODAY_STR = NOW_KST.strftime("%Y-%m-%d")
+WEEK_START_STR = (NOW_KST - datetime.timedelta(days=6)).strftime("%Y-%m-%d")
+WEEK_RANGE_LABEL = f"{WEEK_START_STR} ~ {TODAY_STR}"
 DISPLAY_TIME = (
     NOW_KST.strftime("%Y년 %m월 %d일 %p %I:%M (KST)")
     .replace("AM", "오전")
@@ -23,33 +24,44 @@ DAILY_DIR = DOCS_DIR / "daily"
 DOCS_DIR.mkdir(exist_ok=True)
 DAILY_DIR.mkdir(exist_ok=True)
 
-# 2. 영역별 수집 소스 (확장 반영 완료)
+# 4개 독립 영역 (AI 탭 안에서 ai-skills / ai-leaders 2개 파트로 분리 노출)
 TOPICS = {
     "ai-skills": {
-        "title": "AI 스킬·대가 통찰",
+        "title": "AI 스킬 · 오픈소스",
         "sources": [
-            "https://news.google.com/rss/search?q=AI+agents+OR+LLM+skills+GitHub&hl=en-US&gl=US&ceid=US:en",
-            "https://news.google.com/rss/search?q=OpenAI+OR+Anthropic+OR+DeepMind+agents+release&hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/search?q=AI+agents+OR+LLM+skills+GitHub+open+source&hl=en-US&gl=US&ceid=US:en",
             "https://hnrss.org/newest?q=AI+OR+LLM+OR+agent&points=50",
         ],
         "prompt": (
-            "아래 최신 자료를 바탕으로 'AI 스킬·대가 통찰' 데일리 리포트를 한국어 마크다운으로 작성해줘.\n"
-            "- 주요 AI 리더·연구소의 관점 및 신규 오픈 제품\n"
-            "- 개발자들이 주목하는 GitHub 인기 스킬·오픈소스\n"
-            "- 단순 홍보성 기사는 제외하고 참고 원문 링크 유지"
+            "아래 자료를 바탕으로 'AI 스킬 · 오픈소스' 데일리 노트를 한국어 마크다운으로 작성해줘.\n"
+            "- 실무에 바로 써볼 수 있는 신규 오픈소스, 에이전트 스킬, 프롬프트/워크플로우 도구 중심\n"
+            "- 각 항목은 [무엇인가] / [왜 주목할 만한가] / [원문 링크] 3줄 구조로 간결하게 정리\n"
+            "- 이모지, 과장된 수식어, 홍보성 기사는 제외"
+        ),
+    },
+    "ai-leaders": {
+        "title": "AI 대가 · 연구소 통찰",
+        "sources": [
+            "https://news.google.com/rss/search?q=OpenAI+OR+Anthropic+OR+DeepMind+OR+Sam+Altman+OR+Dario+Amodei&hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/search?q=AI+future+OR+AI+industry+essay+OR+interview&hl=en-US&gl=US&ceid=US:en",
+        ],
+        "prompt": (
+            "아래 자료를 바탕으로 'AI 대가 · 연구소 통찰' 데일리 노트를 한국어 마크다운으로 작성해줘.\n"
+            "- 주요 AI 기업 수장·연구자의 발언, 철학, 시장/사회 변화 관점 중심\n"
+            "- 각 항목은 [핵심 주장] / [배경·시사점] / [원문 링크] 3줄 구조로 간결하게 정리\n"
+            "- 이모지, 과장된 수식어, 단순 뉴스 단신은 제외"
         ),
     },
     "economy": {
-        "title": "경제·투자·미용의료",
+        "title": "경제 · 투자 · 미용의료",
         "sources": [
             "https://news.google.com/rss/search?q=미국+증시+OR+한국+증시+OR+연준+금리+수급&hl=ko&gl=KR&ceid=KR:ko",
             "https://news.google.com/rss/search?q=미용의료+OR+스킨부스터+OR+보톡스+OR+의료기기+수출&hl=ko&gl=KR&ceid=KR:ko",
         ],
         "prompt": (
-            "아래 최신 자료를 바탕으로 '경제·투자·미용의료' 데일리 브리핑을 한국어 마크다운으로 작성해줘.\n"
-            "- 미국/한국 증시·수급·거시 흐름\n"
-            "- 미용의료 플랫폼·제약/기기사 동향\n"
-            "- 핵심 인사이트 3줄 요약 및 원문 링크"
+            "아래 자료를 바탕으로 '경제 · 투자 · 미용의료' 데일리 브리핑을 한국어 마크다운으로 작성해줘.\n"
+            "- '거시·증시'와 '미용의료·기기사' 두 소제목으로 구분\n"
+            "- 각 항목은 사실과 원문 링크 중심으로 담백하게 정리 (이모지 금지)"
         ),
     },
     "project-101": {
@@ -59,10 +71,9 @@ TOPICS = {
             "https://news.google.com/rss/search?q=Product+Hunt+OR+Indie+Hackers+AI+SaaS&hl=en-US&gl=US&ceid=US:en",
         ],
         "prompt": (
-            "아래 최신 자료를 바탕으로 '101 Project' 데일리 인사이트를 한국어 마크다운으로 작성해줘.\n"
-            "- @fireroutine 스레드 자동화/콘텐츠 소재 아이디어\n"
-            "- 해외 1인 창업 및 Micro-SaaS 킵 리스트\n"
-            "- 참고 원문 링크 유지"
+            "아래 자료를 바탕으로 '101 Project' 데일리 인사이트를 한국어 마크다운으로 작성해줘.\n"
+            "- 해외 1인 창업, Micro-SaaS, AI 자동화 수익화 사례 중심\n"
+            "- @fireroutine 콘텐츠 소재로 쓸 만한 관점 1~2줄 포함 (이모지 금지, 원문 링크 유지)"
         ),
     },
 }
@@ -85,7 +96,6 @@ def fetch_rss_items(url: str, max_items: int = 8) -> str:
 
 
 def generate_with_retry(prompt: str, retries: int = 3, delay: int = 10) -> str:
-    """503 등 일시적 서버 오류 시 자동 재시도"""
     for attempt in range(1, retries + 1):
         try:
             resp = client.models.generate_content(
@@ -101,34 +111,27 @@ def generate_with_retry(prompt: str, retries: int = 3, delay: int = 10) -> str:
 
 
 def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
-    """최근 7일치 데일리 문서를 읽어 주간 핵심 요약 + 정확한 데일리 링크 생성"""
     files = sorted(topic_daily_dir.glob("*.md"), reverse=True)[:7]
     combined = []
-    link_list = []
 
     for f in files:
         date_str = f.stem
         text = f.read_text(encoding="utf-8")[:1500]
-        combined.append(f"### [{date_str}] 자료\n{text}\n")
-        link_list.append(f"- [{date_str} 데일리 상세 보기](docs/daily/{slug}/{f.name})")
+        combined.append(f"### [{date_str}]\n{text}\n")
 
     weekly_prompt = (
-        f"아래는 최근 7일간의 '{title}' 데일리 리포트 모음이야.\n"
-        f"중요한 흐름과 핵심 이슈를 최대 5개로 압축해서 주간 써머리를 한국어 마크다운으로 작성해줘.\n"
-        f"- 각 항목에 해당 날짜를 괄호로 표시하고 (예: `[2026-12-30](docs/daily/{slug}/2026-12-30.md)`), 클릭해 상세로 이동할 수 있게 링크를 걸어줘.\n"
-        f"- 마지막에 '이번 주 핵심 관전 포인트 2~3개' 섹션을 추가해줘.\n\n"
+        f"아래는 최근 7일({WEEK_RANGE_LABEL}) 간의 '{title}' 데일리 노트 모음이야.\n"
+        f"가장 중요한 흐름을 3~5개 항목으로 압축해 한국어 마크다운 주간 요약을 작성해줘.\n"
+        f"- 불필요한 인사말, 이모지, AI스러운 수식어를 모두 빼고 담백한 에디토리얼 문체로 작성\n"
+        f"- 각 항목 끝에 관련 날짜를 `(YYYY-MM-DD)` 형태로만 표기\n"
+        f"- 맨 아래에 '이번 주 관전 포인트'를 2줄 이내로 추가\n\n"
         + "\n---\n".join(combined)
     )
 
     weekly_text = generate_with_retry(weekly_prompt)
-    links_md = "\n".join(link_list)
     return (
-        f"# {title} — 주간 핵심 요약\n\n"
-        f"> 마지막 업데이트: {DISPLAY_TIME}\n\n"
-        f"{weekly_text}\n\n"
-        f"---\n"
-        f"## 데일리 상세 아카이브 (최근 7일)\n\n"
-        f"{links_md}\n"
+        f"### {title}\n\n"
+        f"{weekly_text}\n"
     )
 
 
@@ -136,17 +139,16 @@ def main():
     manifest = {
         "updated_at": DISPLAY_TIME,
         "updated_date": TODAY_STR,
+        "week_range": WEEK_RANGE_LABEL,
         "topics": {},
     }
     llms_lines = [
         "# Knowledge Hub",
-        f"> Last updated: {DISPLAY_TIME}",
+        f"> Last updated: {DISPLAY_TIME} | Range: {WEEK_RANGE_LABEL}",
         "",
-        "## Weekly Summaries & Daily Archives",
     ]
 
     for slug, cfg in TOPICS.items():
-        # 1) 데일리 수집 & 저장
         topic_daily_dir = DAILY_DIR / slug
         topic_daily_dir.mkdir(parents=True, exist_ok=True)
 
@@ -158,13 +160,11 @@ def main():
         )
         daily_text = generate_with_retry(full_prompt)
         daily_path = topic_daily_dir / f"{TODAY_STR}.md"
-        daily_md = f"# {cfg['title']} ({TODAY_STR})\n\n> 업데이트: {DISPLAY_TIME}\n\n{daily_text}\n"
+        daily_md = f"# {cfg['title']} ({TODAY_STR})\n\n{daily_text}\n"
         daily_path.write_text(daily_md, encoding="utf-8")
 
-        # 2) 주간 써머리 생성 & 저장 (상위 문서)
         weekly_md = build_weekly_summary(slug, cfg["title"], topic_daily_dir)
-        weekly_path = DOCS_DIR / f"{slug}.md"
-        weekly_path.write_text(weekly_md, encoding="utf-8")
+        (DOCS_DIR / f"{slug}.md").write_text(weekly_md, encoding="utf-8")
 
         daily_dates = sorted([f.stem for f in topic_daily_dir.glob("*.md")], reverse=True)
         manifest["topics"][slug] = {
@@ -172,9 +172,7 @@ def main():
             "weekly_path": f"docs/{slug}.md",
             "daily_dates": daily_dates,
         }
-        llms_lines.append(f"- [{cfg['title']} (주간 요약)](docs/{slug}.md)")
-        for d in daily_dates[:7]:
-            llms_lines.append(f"  - [{d} 상세](docs/daily/{slug}/{d}.md)")
+        llms_lines.append(f"- [{cfg['title']}](docs/{slug}.md)")
 
     Path("manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     Path("llms.txt").write_text("\n".join(llms_lines) + "\n", encoding="utf-8")
