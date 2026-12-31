@@ -25,7 +25,6 @@ DAILY_DIR = DOCS_DIR / "daily"
 DOCS_DIR.mkdir(exist_ok=True)
 DAILY_DIR.mkdir(exist_ok=True)
 
-# 4개 독립 영역 (AI 탭 안에서 ai-skills / ai-leaders 2개 파트로 분리 노출)
 TOPICS = {
     "ai-skills": {
         "title": "AI 스킬 · 오픈소스",
@@ -82,13 +81,11 @@ TOPICS = {
 
 def fetch_rss_items(url: str, max_items: int = 8) -> str:
     try:
-        # 한글 쿼리 등이 포함된 URL을 안전하게 인코딩
         parts = urllib.parse.urlsplit(url)
         encoded_query = urllib.parse.quote(parts.query, safe="=&+")
         safe_url = urllib.parse.urlunsplit(
             (parts.scheme, parts.netloc, parts.path, encoded_query, parts.fragment)
         )
-
         req = urllib.request.Request(safe_url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             xml_data = resp.read()
@@ -129,18 +126,17 @@ def build_weekly_summary(slug: str, title: str, topic_daily_dir: Path) -> str:
 
     weekly_prompt = (
         f"아래는 최근 7일({WEEK_RANGE_LABEL}) 간의 '{title}' 데일리 노트 모음이야.\n"
-        f"가장 중요한 흐름을 3~5개 항목으로 압축해 한국어 마크다운 주간 요약을 작성해줘.\n"
-        f"- 불필요한 인사말, 이모지, AI스러운 수식어를 모두 빼고 담백한 에디토리얼 문체로 작성\n"
-        f"- 각 항목 끝에 관련 날짜를 `(YYYY-MM-DD)` 형태로만 표기\n"
-        f"- 맨 아래에 '이번 주 관전 포인트'를 2줄 이내로 추가\n\n"
+        f"모바일 카드에서 10초 안에 훑어볼 수 있도록 가장 중요한 핵심 3~4개만 엄선해 한국어 마크다운으로 작성해줘.\n\n"
+        f"[작성 규칙 - 반드시 준수]\n"
+        f"1. 각 항목은 정확히 아래 형태를 따를 것:\n"
+        f"   - **짧은 핵심 제목 (15자 내외)**: 핵심 내용 1줄 요약 (YYYY-MM-DD)\n"
+        f"2. 인사말, 배경 설명, 이모지, AI스러운 수식어는 절대 넣지 말 것.\n"
+        f"3. 마지막 줄은 인용구(`>`)를 사용해 `> 관전 포인트: ...` 한 줄로만 마무리할 것.\n\n"
         + "\n---\n".join(combined)
     )
 
     weekly_text = generate_with_retry(weekly_prompt)
-    return (
-        f"### {title}\n\n"
-        f"{weekly_text}\n"
-    )
+    return f"{weekly_text}\n"
 
 
 def main():
