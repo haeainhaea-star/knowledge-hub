@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026년 12월 31일 오후 01:48 (KST)",
+  "updated_at": "2026년 12월 31일 오후 03:10 (KST)",
   "updated_date": "2026-12-31",
   "week_range": "2026-12-25 ~ 2026-12-31",
   "topics": {
@@ -12,7 +12,7 @@
       ]
     },
     "ai-leaders": {
-      "title": "AI 대가 · 연구소 통찰",
+      "title": "AI 시장 뉴스",
       "weekly_path": "docs/ai-leaders.md",
       "daily_dates": [
         "2026-12-31",
