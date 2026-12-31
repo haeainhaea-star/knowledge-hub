@@ -40,16 +40,18 @@ TOPICS = {
         ),
     },
     "ai-leaders": {
-        "title": "AI 대가 · 연구소 통찰",
+        "title": "AI 시장 뉴스",
         "sources": [
-            "https://news.google.com/rss/search?q=OpenAI+OR+Anthropic+OR+DeepMind+OR+Sam+Altman+OR+Dario+Amodei&hl=en-US&gl=US&ceid=US:en",
-            "https://news.google.com/rss/search?q=AI+future+OR+AI+industry+essay+OR+interview&hl=en-US&gl=US&ceid=US:en",
+            # 글로벌 AI 빅뉴스, 논란, 해킹/보안 사고, 리더 발언 포괄 수집
+            "https://news.google.com/rss/search?q=AI+(Meta+OR+OpenAI+OR+Anthropic+OR+Google+OR+Gemini+OR+xAI)&hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/search?q=AI+(hack+OR+breach+OR+security+OR+controversy+OR+CEO+OR+regulation)&hl=en-US&gl=US&ceid=US:en",
+            "https://news.google.com/rss/search?q=AI+해킹+OR+보안+OR+논란+OR+오픈AI+OR+제미나이+OR+메타&hl=ko&gl=KR&ceid=KR:ko",
         ],
         "prompt": (
-            "아래 자료를 바탕으로 'AI 대가 · 연구소 통찰' 데일리 노트를 한국어 마크다운으로 작성해줘.\n"
-            "- 주요 AI 기업 수장·연구자의 발언, 철학, 시장/사회 변화 관점 중심\n"
-            "- 각 항목은 [핵심 주장] / [배경·시사점] / [원문 링크] 3줄 구조로 간결하게 정리\n"
-            "- 이모지, 과장된 수식어, 단순 뉴스 단신은 제외"
+            "아래 자료를 바탕으로 'AI 시장 뉴스' 데일리 노트를 한국어 마크다운으로 작성해줘.\n"
+            "- 빅테크 주요 발표, 리더 발언·논란, 해킹·보안 사고, 규제·시장 판도 변화 중 파급력이 큰 이슈 우선 선별\n"
+            "- 각 항목은 [핵심 사실] / [왜 중요한가] / [원문 링크] 3줄 구조로 간결하게 정리\n"
+            "- 이모지, 과장된 수식어, 단순 홍보 단신은 제외"
         ),
     },
     "economy": {
