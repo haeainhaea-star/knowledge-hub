@@ -3,6 +3,7 @@ import json
 import time
 import datetime
 import urllib.request
+import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from google import genai
@@ -81,7 +82,14 @@ TOPICS = {
 
 def fetch_rss_items(url: str, max_items: int = 8) -> str:
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        # 한글 쿼리 등이 포함된 URL을 안전하게 인코딩
+        parts = urllib.parse.urlsplit(url)
+        encoded_query = urllib.parse.quote(parts.query, safe="=&+")
+        safe_url = urllib.parse.urlunsplit(
+            (parts.scheme, parts.netloc, parts.path, encoded_query, parts.fragment)
+        )
+
+        req = urllib.request.Request(safe_url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=15) as resp:
             xml_data = resp.read()
         root = ET.fromstring(xml_data)
