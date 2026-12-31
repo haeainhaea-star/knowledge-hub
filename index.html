@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Knowledge Hub" />
@@ -13,7 +13,7 @@
       --bg: #f7f7f5;
       --surface: #ffffff;
       --text: #1c1917;
-      --muted: #57534e;
+      --muted: #78716c;
       --border: #e5e5e0;
       --accent: #1c1917;
       --link: #0f4c81;
@@ -23,120 +23,125 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
-      font-size: 16px;
-      line-height: 1.85;
-      padding: 40px 20px 80px;
+      font-size: 15.5px;
+      line-height: 1.8;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .wrap {
-      max-width: 700px;
+
+    /* 상단 고정 헤더 + 스와이프 인디케이터 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 247, 245, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 0;
+    }
+    .topbar-inner {
+      max-width: 720px;
       margin: 0 auto;
     }
-    header {
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-    .header-top {
+    .title-row {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
     }
     h1 {
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
-    .meta-row {
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .range-badge {
-      font-weight: 600;
-      color: var(--text);
-    }
-    .copy-link {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 6px;
+    .meta-mini {
       font-size: 12px;
-      cursor: pointer;
+      color: var(--muted);
     }
-    .copy-link:hover {
-      border-color: var(--text);
-      color: var(--text);
+
+    /* 4개 영역 슬림 탭 (스와이프 연동) */
+    .indicator-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
     }
-    nav.tabs {
-      display: flex;
-      gap: 24px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 32px;
-      overflow-x: auto;
-    }
-    .tab {
+    .ind-tab {
       background: none;
       border: none;
-      border-bottom: 2px solid transparent;
-      padding: 10px 2px;
-      font-size: 15px;
+      outline: none;
+      padding: 8px 2px 10px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--muted);
+      border-bottom: 2px solid transparent;
       cursor: pointer;
       white-space: nowrap;
+      text-align: center;
+      transition: color 0.15s, border-color 0.15s;
     }
-    .tab.active {
+    .ind-tab.active {
       color: var(--text);
       font-weight: 700;
       border-bottom-color: var(--accent);
     }
-    section.part {
-      margin-bottom: 48px;
+
+    /* 가로 스와이프 트랙 */
+    .swipe-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
-    .part-header {
+    .swipe-track::-webkit-scrollbar { display: none; }
+
+    .slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      padding: 20px 16px 80px;
+    }
+    .slide-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* 카드 상단 메타 */
+    .card-head {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      align-items: center;
+      margin-bottom: 12px;
     }
-    .part-label {
+    .card-label {
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
     }
+    .card-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* 본문 카드 */
     .doc {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 28px 30px;
-      margin-bottom: 16px;
+      border-radius: 10px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
     }
     .doc h1, .doc h2, .doc h3 {
       color: var(--text);
       letter-spacing: -0.015em;
       line-height: 1.4;
-      margin: 24px 0 10px;
+      margin: 20px 0 8px;
     }
-    .doc h1:first-child, .doc h2:first-child, .doc h3:first-child {
-      margin-top: 0;
-    }
-    .doc h3 { font-size: 18px; }
-    .doc p { margin-bottom: 14px; color: #292524; }
-    .doc ul, .doc ol {
-      padding-left: 20px;
-      margin-bottom: 16px;
-    }
+    .doc h1:first-child, .doc h2:first-child, .doc h3:first-child { margin-top: 0; }
+    .doc h3 { font-size: 17px; }
+    .doc p { margin-bottom: 12px; color: #292524; }
+    .doc ul, .doc ol { padding-left: 18px; margin-bottom: 14px; }
     .doc li { margin-bottom: 10px; color: #292524; }
     .doc a {
       color: var(--link);
@@ -145,24 +150,27 @@
     }
     .doc blockquote {
       border-left: 2px solid var(--border);
-      padding-left: 14px;
+      padding-left: 12px;
       color: var(--muted);
-      margin: 16px 0;
+      margin: 14px 0;
     }
+
+    /* 일간 토글 아카이브 */
     .archive-label {
       font-size: 12px;
       font-weight: 600;
       color: var(--muted);
-      margin: 18px 0 8px;
+      margin: 16px 0 8px;
+      padding-left: 2px;
     }
     details.daily {
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       background: var(--surface);
       margin-bottom: 8px;
     }
     details.daily summary {
-      padding: 11px 16px;
+      padding: 12px 16px;
       font-size: 14px;
       font-weight: 500;
       color: var(--text);
@@ -171,95 +179,76 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      outline: none;
     }
     details.daily summary::-webkit-details-marker { display: none; }
     details.daily summary::after {
       content: '+';
       color: var(--muted);
       font-size: 16px;
+    }
+    details.daily[open] summary::after { content: '−'; }
+    details.daily.read summary .date-text {
+      color: var(--muted);
       font-weight: 400;
     }
-    details.daily[open] summary::after {
-      content: '−';
-    }
-    details.daily summary:hover {
-      background: #fafaf9;
+    .badge-today {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      background: #ecece7;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-left: 8px;
     }
     .daily-body {
-      padding: 16px 22px 22px;
+      padding: 14px 18px 18px;
       border-top: 1px solid var(--border);
-      font-size: 15px;
-      line-height: 1.8;
+      font-size: 14.5px;
+      line-height: 1.78;
     }
-    .daily-body h1, .daily-body h2, .daily-body h3 {
-      font-size: 16px;
-      margin: 18px 0 8px;
-    }
-    .daily-body p, .daily-body li { margin-bottom: 10px; }
-    .daily-body ul, .daily-body ol { padding-left: 20px; }
+    .daily-body h1, .daily-body h2, .daily-body h3 { font-size: 15.5px; margin: 16px 0 8px; }
+    .daily-body p, .daily-body li { margin-bottom: 8px; }
+    .daily-body ul, .daily-body ol { padding-left: 18px; }
     .daily-body a { color: var(--link); }
     .muted { color: var(--muted); font-size: 14px; }
-    @media (max-width: 600px) {
-      body { padding: 24px 14px 60px; font-size: 15px; }
-      .doc { padding: 20px 18px; }
-    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="header-top">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
         <h1>Knowledge Hub</h1>
-        <button class="copy-link" onclick="copyText(location.origin + '/knowledge-hub/llms.txt', this)">llms.txt 복사</button>
+        <span class="meta-mini" id="week-range">불러오는 중</span>
       </div>
-      <div class="meta-row">
-        <span class="range-badge" id="week-range">최근 7일 집계 중</span>
-        <span id="updated-at">업데이트 정보 불러오는 중</span>
+      <div class="indicator-tabs" id="tabs">
+        <button class="ind-tab active" onclick="goSlide(0)">AI 스킬</button>
+        <button class="ind-tab" onclick="goSlide(1)">AI 대가</button>
+        <button class="ind-tab" onclick="goSlide(2)">경제·의료</button>
+        <button class="ind-tab" onclick="goSlide(3)">101</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <nav class="tabs">
-      <button class="tab active" onclick="selectGroup('ai', this)">AI</button>
-      <button class="tab" onclick="selectGroup('economy', this)">경제 · 미용의료</button>
-      <button class="tab" onclick="selectGroup('project-101', this)">101 Project</button>
-    </nav>
-
-    <main id="view"></main>
-  </div>
+  <main class="swipe-track" id="track"></main>
 
   <script>
-    const GROUPS = {
-      'ai': [
-        { slug: 'ai-skills', label: 'Part 1 · AI 스킬 & 오픈소스' },
-        { slug: 'ai-leaders', label: 'Part 2 · AI 대가 & 연구소 통찰' }
-      ],
-      'economy': [
-        { slug: 'economy', label: '경제 · 투자 · 미용의료' }
-      ],
-      'project-101': [
-        { slug: 'project-101', label: '101 Project' }
-      ]
-    };
+    const SLIDES = [
+      { slug: 'ai-skills', label: 'AI 스킬 · 오픈소스' },
+      { slug: 'ai-leaders', label: 'AI 대가 · 연구소 통찰' },
+      { slug: 'economy', label: '경제 · 투자 · 미용의료' },
+      { slug: 'project-101', label: '101 Project' }
+    ];
 
-    let manifestData = null;
-
-    async function getManifest() {
-      if (manifestData) return manifestData;
-      try {
-        const res = await fetch('./manifest.json?t=' + Date.now());
-        if (!res.ok) throw new Error();
-        manifestData = await res.json();
-        if (manifestData.week_range) {
-          document.getElementById('week-range').textContent = '최근 7일 요약: ' + manifestData.week_range;
-        }
-        if (manifestData.updated_at) {
-          document.getElementById('updated-at').textContent = '업데이트: ' + manifestData.updated_at;
-        }
-      } catch {
-        document.getElementById('updated-at').textContent = '문서 직접 연동';
-        manifestData = { topics: {} };
-      }
-      return manifestData;
+    const READ_KEY = 'kh_read_dates_v1';
+    function getReadSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); }
+      catch { return new Set(); }
+    }
+    function markRead(id) {
+      const s = getReadSet();
+      s.add(id);
+      localStorage.setItem(READ_KEY, JSON.stringify([...s]));
     }
 
     function openLinksInNewTab(el) {
@@ -271,62 +260,80 @@
       });
     }
 
-    async function selectGroup(groupKey, btn) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      if (btn) btn.classList.add('active');
+    function goSlide(index) {
+      const track = document.getElementById('track');
+      track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
+      setActiveTab(index);
+    }
 
-      const view = document.getElementById('view');
-      view.innerHTML = '';
-      const data = await getManifest();
-      const parts = GROUPS[groupKey] || [];
+    function setActiveTab(index) {
+      document.querySelectorAll('.ind-tab').forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+    }
 
-      for (const part of parts) {
-        const section = document.createElement('section');
-        section.className = 'part';
+    async function init() {
+      let data = { topics: {}, week_range: '', updated_date: '' };
+      try {
+        const res = await fetch('./manifest.json?t=' + Date.now());
+        if (res.ok) data = await res.json();
+      } catch {}
 
-        const header = document.createElement('div');
-        header.className = 'part-header';
-        header.innerHTML = `<span class="part-label">${part.label}</span>`;
-        section.appendChild(header);
+      document.getElementById('week-range').textContent =
+        data.week_range ? `최근 7일: ${data.week_range}` : '최신 요약';
 
-        const doc = document.createElement('article');
-        doc.className = 'doc';
-        doc.innerHTML = '<p class="muted">요약을 불러오는 중...</p>';
-        section.appendChild(doc);
+      const track = document.getElementById('track');
+      const readSet = getReadSet();
 
-        const archiveTitle = document.createElement('div');
-        archiveTitle.className = 'archive-label';
-        archiveTitle.textContent = '일간 기록';
-        section.appendChild(archiveTitle);
+      SLIDES.forEach((s, idx) => {
+        const slide = document.createElement('section');
+        slide.className = 'slide';
 
-        const dailyWrap = document.createElement('div');
-        section.appendChild(dailyWrap);
-        view.appendChild(section);
+        const inner = document.createElement('div');
+        inner.className = 'slide-inner';
+        inner.innerHTML = `
+          <div class="card-head">
+            <span class="card-label">${s.label}</span>
+            <span class="card-count">${idx + 1} / ${SLIDES.length}</span>
+          </div>
+          <article class="doc" id="doc-${s.slug}"><p class="muted">요약을 불러오는 중...</p></article>
+          <div class="archive-label">일간 기록</div>
+          <div id="daily-${s.slug}"></div>
+        `;
+        slide.appendChild(inner);
+        track.appendChild(slide);
 
         // 주간 요약 로드
-        fetch('./docs/' + part.slug + '.md?t=' + Date.now())
+        fetch(`./docs/${s.slug}.md?t=` + Date.now())
           .then(r => {
-            if (!r.ok) throw new Error('아직 생성된 문서가 없습니다 (HTTP ' + r.status + ')');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.text();
           })
           .then(md => {
-            doc.innerHTML = marked.parse(md);
-            openLinksInNewTab(doc);
+            const box = document.getElementById(`doc-${s.slug}`);
+            box.innerHTML = marked.parse(md);
+            openLinksInNewTab(box);
           })
           .catch(err => {
-            doc.innerHTML = `<p class="muted">${err.message}</p>`;
+            document.getElementById(`doc-${s.slug}`).innerHTML =
+              `<p class="muted">문서를 불러오지 못했습니다 (${err.message})</p>`;
           });
 
         // 데일리 토글 목록
-        const dates = (data.topics && data.topics[part.slug] && data.topics[part.slug].daily_dates) || [];
+        const dailyWrap = document.getElementById(`daily-${s.slug}`);
+        const dates = (data.topics && data.topics[s.slug] && data.topics[s.slug].daily_dates) || [];
         if (dates.length === 0) {
           dailyWrap.innerHTML = '<p class="muted">아직 쌓인 일간 기록이 없습니다.</p>';
         } else {
           dates.forEach(dateStr => {
+            const readId = `${s.slug}:${dateStr}`;
+            const isToday = data.updated_date && dateStr === data.updated_date;
             const det = document.createElement('details');
-            det.className = 'daily';
+            det.className = 'daily' + (readSet.has(readId) ? ' read' : '');
+
             const sum = document.createElement('summary');
-            sum.textContent = dateStr;
+            sum.innerHTML = `<span class="date-text">${dateStr}${isToday ? '<span class="badge-today">오늘</span>' : ''}</span>`;
+
             const body = document.createElement('div');
             body.className = 'daily-body';
             body.dataset.loaded = 'false';
@@ -335,33 +342,40 @@
             det.appendChild(sum);
             det.appendChild(body);
             det.addEventListener('toggle', async () => {
-              if (det.open && body.dataset.loaded === 'false') {
-                try {
-                  const res = await fetch(`./docs/daily/${part.slug}/${dateStr}.md?t=` + Date.now());
-                  if (!res.ok) throw new Error('HTTP ' + res.status);
-                  const md = await res.text();
-                  body.innerHTML = marked.parse(md);
-                  openLinksInNewTab(body);
-                  body.dataset.loaded = 'true';
-                } catch (e) {
-                  body.innerHTML = `<p class="muted">불러오기 실패 (${e.message})</p>`;
+              if (det.open) {
+                markRead(readId);
+                det.classList.add('read');
+                if (body.dataset.loaded === 'false') {
+                  try {
+                    const res = await fetch(`./docs/daily/${s.slug}/${dateStr}.md?t=` + Date.now());
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const md = await res.text();
+                    body.innerHTML = marked.parse(md);
+                    openLinksInNewTab(body);
+                    body.dataset.loaded = 'true';
+                  } catch (e) {
+                    body.innerHTML = `<p class="muted">불러오기 실패 (${e.message})</p>`;
+                  }
                 }
               }
             });
             dailyWrap.appendChild(det);
           });
         }
-      }
+      });
+
+      // 가로 스와이프 시 상단 탭 자동 동기화
+      let scrollTimer;
+      track.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const idx = Math.round(track.scrollLeft / track.clientWidth);
+          setActiveTab(idx);
+        }, 40);
+      }, { passive: true });
     }
 
-    function copyText(text, btn) {
-      navigator.clipboard.writeText(text);
-      const orig = btn.textContent;
-      btn.textContent = '복사됨';
-      setTimeout(() => btn.textContent = orig, 1400);
-    }
-
-    selectGroup('ai', document.querySelector('.tab'));
+    init();
   </script>
 </body>
 </html>
