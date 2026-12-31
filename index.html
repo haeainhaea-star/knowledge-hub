@@ -17,6 +17,7 @@
       --border: #e5e5e0;
       --accent: #1c1917;
       --link: #0f4c81;
+      --chip-bg: #f1f0eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -24,12 +25,11 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
       font-size: 15.5px;
-      line-height: 1.8;
+      line-height: 1.75;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* 상단 고정 헤더 + 스와이프 인디케이터 */
     .topbar {
       position: sticky;
       top: 0;
@@ -39,27 +39,16 @@
       border-bottom: 1px solid var(--border);
       padding: 14px 16px 0;
     }
-    .topbar-inner {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .topbar-inner { max-width: 720px; margin: 0 auto; }
     .title-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
     }
-    h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .meta-mini {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .meta-mini { font-size: 12px; color: var(--muted); }
 
-    /* 4개 영역 슬림 탭 (스와이프 연동) */
     .indicator-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -77,7 +66,6 @@
       cursor: pointer;
       white-space: nowrap;
       text-align: center;
-      transition: color 0.15s, border-color 0.15s;
     }
     .ind-tab.active {
       color: var(--text);
@@ -85,7 +73,6 @@
       border-bottom-color: var(--accent);
     }
 
-    /* 가로 스와이프 트랙 */
     .swipe-track {
       display: flex;
       overflow-x: auto;
@@ -95,67 +82,75 @@
       scrollbar-width: none;
     }
     .swipe-track::-webkit-scrollbar { display: none; }
-
     .slide {
       flex: 0 0 100%;
       scroll-snap-align: start;
       padding: 20px 16px 80px;
     }
-    .slide-inner {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .slide-inner { max-width: 720px; margin: 0 auto; }
 
-    /* 카드 상단 메타 */
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
     }
-    .card-label {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-    .card-count {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .card-label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
+    .card-count { font-size: 12px; color: var(--muted); }
 
-    /* 본문 카드 */
+    /* 상위 요약 카드: 항목별 구분선으로 스캔 가독성 강화 */
     .doc {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 22px 20px;
-      margin-bottom: 20px;
+      padding: 20px 20px 18px;
+      margin-bottom: 22px;
     }
-    .doc h1, .doc h2, .doc h3 {
+    .doc ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+    .doc li {
+      padding: 12px 0;
+      border-bottom: 1px solid #f0efe9;
+      color: #292524;
+      line-height: 1.65;
+    }
+    .doc li:first-child { padding-top: 2px; }
+    .doc li:last-child { border-bottom: none; padding-bottom: 4px; }
+    .doc li strong {
       color: var(--text);
-      letter-spacing: -0.015em;
-      line-height: 1.4;
-      margin: 20px 0 8px;
-    }
-    .doc h1:first-child, .doc h2:first-child, .doc h3:first-child { margin-top: 0; }
-    .doc h3 { font-size: 17px; }
-    .doc p { margin-bottom: 12px; color: #292524; }
-    .doc ul, .doc ol { padding-left: 18px; margin-bottom: 14px; }
-    .doc li { margin-bottom: 10px; color: #292524; }
-    .doc a {
-      color: var(--link);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      font-weight: 700;
     }
     .doc blockquote {
-      border-left: 2px solid var(--border);
-      padding-left: 12px;
-      color: var(--muted);
-      margin: 14px 0;
+      margin-top: 14px;
+      padding: 11px 14px;
+      background: #f7f7f5;
+      border-left: 3px solid var(--text);
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
+      color: #292524;
     }
+    .doc blockquote p { margin: 0; }
+    .doc a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 
-    /* 일간 토글 아카이브 */
+    /* 요약 카드 안의 날짜 점프 칩 */
+    .date-jump {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--link);
+      background: var(--chip-bg);
+      border: none;
+      border-radius: 99px;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .date-jump:hover { background: #e5e4dc; }
+
     .archive-label {
       font-size: 12px;
       font-weight: 600;
@@ -168,6 +163,7 @@
       border-radius: 8px;
       background: var(--surface);
       margin-bottom: 8px;
+      scroll-margin-top: 110px;
     }
     details.daily summary {
       padding: 12px 16px;
@@ -182,16 +178,9 @@
       outline: none;
     }
     details.daily summary::-webkit-details-marker { display: none; }
-    details.daily summary::after {
-      content: '+';
-      color: var(--muted);
-      font-size: 16px;
-    }
+    details.daily summary::after { content: '+'; color: var(--muted); font-size: 16px; }
     details.daily[open] summary::after { content: '−'; }
-    details.daily.read summary .date-text {
-      color: var(--muted);
-      font-weight: 400;
-    }
+    details.daily.read summary .date-text { color: var(--muted); font-weight: 400; }
     .badge-today {
       font-size: 11px;
       font-weight: 600;
@@ -260,6 +249,20 @@
       });
     }
 
+    function linkifyDatesToDaily(box, slug) {
+      const dateRegex = /\((\d{4}-\d{2}-\d{2})\)/g;
+      box.innerHTML = box.innerHTML.replace(dateRegex, (match, dateStr) => {
+        return `<button class="date-jump" onclick="openDaily('${slug}', '${dateStr}')">${dateStr} 보기 ▾</button>`;
+      });
+    }
+
+    function openDaily(slug, dateStr) {
+      const target = document.getElementById(`daily-${slug}-${dateStr}`);
+      if (!target) return;
+      target.open = true;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function goSlide(index) {
       const track = document.getElementById('track');
       track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
@@ -303,7 +306,6 @@
         slide.appendChild(inner);
         track.appendChild(slide);
 
-        // 주간 요약 로드
         fetch(`./docs/${s.slug}.md?t=` + Date.now())
           .then(r => {
             if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -312,6 +314,7 @@
           .then(md => {
             const box = document.getElementById(`doc-${s.slug}`);
             box.innerHTML = marked.parse(md);
+            linkifyDatesToDaily(box, s.slug);
             openLinksInNewTab(box);
           })
           .catch(err => {
@@ -319,7 +322,6 @@
               `<p class="muted">문서를 불러오지 못했습니다 (${err.message})</p>`;
           });
 
-        // 데일리 토글 목록
         const dailyWrap = document.getElementById(`daily-${s.slug}`);
         const dates = (data.topics && data.topics[s.slug] && data.topics[s.slug].daily_dates) || [];
         if (dates.length === 0) {
@@ -330,6 +332,7 @@
             const isToday = data.updated_date && dateStr === data.updated_date;
             const det = document.createElement('details');
             det.className = 'daily' + (readSet.has(readId) ? ' read' : '');
+            det.id = `daily-${s.slug}-${dateStr}`;
 
             const sum = document.createElement('summary');
             sum.innerHTML = `<span class="date-text">${dateStr}${isToday ? '<span class="badge-today">오늘</span>' : ''}</span>`;
@@ -364,7 +367,6 @@
         }
       });
 
-      // 가로 스와이프 시 상단 탭 자동 동기화
       let scrollTimer;
       track.addEventListener('scroll', () => {
         clearTimeout(scrollTimer);
