@@ -1,5 +1,5 @@
 # Knowledge Hub
-> Last updated: 2027년 01월 01일 오전 08:05 (KST) | Range: 2026-12-26 ~ 2027-01-01
+> Last updated: 2027년 01월 01일 오후 02:04 (KST) | Range: 2026-12-26 ~ 2027-01-01
 
 - [AI 스킬 · 오픈소스](docs/ai-skills.md)
 - [AI 시장 뉴스](docs/ai-leaders.md)
