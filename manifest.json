@@ -1,12 +1,13 @@
 {
-  "updated_at": "2027년 01월 01일 오후 11:25 (KST)",
-  "updated_date": "2027-01-01",
-  "week_range": "2026-12-26 ~ 2027-01-01",
+  "updated_at": "2027년 01월 02일 오전 08:11 (KST)",
+  "updated_date": "2027-01-02",
+  "week_range": "2026-12-27 ~ 2027-01-02",
   "topics": {
     "ai-skills": {
       "title": "AI 스킬 · 오픈소스",
       "weekly_path": "docs/ai-skills.md",
       "daily_dates": [
+        "2027-01-02",
         "2027-01-01",
         "2026-12-31",
         "2026-12-30"
@@ -16,6 +17,7 @@
       "title": "AI 시장 뉴스",
       "weekly_path": "docs/ai-leaders.md",
       "daily_dates": [
+        "2027-01-02",
         "2027-01-01",
         "2026-12-31",
         "2026-12-30"
@@ -25,6 +27,7 @@
       "title": "경제 · 투자 · 미용의료",
       "weekly_path": "docs/economy.md",
       "daily_dates": [
+        "2027-01-02",
         "2027-01-01",
         "2026-12-31",
         "2026-12-30"
@@ -34,6 +37,7 @@
       "title": "101 Project",
       "weekly_path": "docs/project-101.md",
       "daily_dates": [
+        "2027-01-02",
         "2027-01-01",
         "2026-12-31",
         "2026-12-30"
